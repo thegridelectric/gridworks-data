@@ -188,4 +188,37 @@ We have column-store compression enabled on the readings table for data older th
 
 ### Useful Queries
 
-There are some useful queries listed in `useful-queries.sql` in the project root.
+There are some useful queries listed in `useful-scripts.sql` in the project root.
+
+### Following a channel across layout changes
+
+A channel's readings are spread over several `reading_channels` rows when
+the house's layout changed. A row is one (name, unit, unit type, kind) of
+one house; a layout that renames a channel, or expresses it in another
+unit, retires the old row (`deactivated_date` set) and makes a new one.
+The key that joins the rows of one channel is `reading_channels.channel_id`,
+the layout's channel Id, which a rename keeps and a change of unit does not.
+`readings.channel_id` references `reading_channels.id`, the row's surrogate
+key. A query that filters on `name` sees one era; a query that filters on
+`reading_channels.channel_id` sees the whole channel.
+
+```sql
+-- every reading of the channel currently named buffer-top-elt-pwr at spruce,
+-- under every name it has had
+select r.timestamp, r.value, rc.name, rc.unit
+from gridworks.readings r
+join gridworks.reading_channels rc on rc.id = r.channel_id
+where rc.channel_id = (
+    select channel_id from gridworks.reading_channels
+    where terminal_asset_alias = 'hw1.isone.me.versant.keene.spruce.ta'
+      and name = 'buffer-top-elt-pwr' and deactivated_date is null)
+  and r.timestamp between '2026-10-01' and '2026-11-01'
+order by r.timestamp;
+```
+
+Rows of one channel can differ in `unit`, so convert each row's values
+into one unit before joining them; the `unit_scale` table says what the
+stored integer of each (unit_type, unit) is. A state-machine row has no
+`channel_id`: its `unit_type` is the enum name and its `unit` the enum
+version, the stored integer is the position in that version's value list,
+and a version bump is a new row that the name joins.
