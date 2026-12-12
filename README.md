@@ -66,7 +66,7 @@ Run `1_db_user_setup.psql` as follows to create the users we need. This script c
 * Again, replace `<PORT>` with your mapped host port.
 * Again, you'll be prompted for the `postgres` user password.
 
-This script creates five user roles, named by consumer: `gw_admin` (full ownership), `gw_journalkeeper` (insert/update/delete), and three select-only roles — `gw_visualizer` (the web API), `gw_alerts` (gwalert), `gw_analyst` (people and ad-hoc analysis) — with role-level statement timeouts (10 s for the two services, 2 min for the readers; long jobs use `SET LOCAL statement_timeout` per transaction).
+This script creates six user roles, named by consumer: `gw_admin` (full ownership), `gw_journalkeeper` (insert/update/delete), and four select-only roles — `gw_visualizer` (the web API), `gw_alerts` (gwalert), `gw_analyst` (people and ad-hoc analysis), `gw_sysmon` (the systems monitor) — with role-level statement timeouts (10 s for the services, 2 min for the human readers; long jobs use `SET LOCAL statement_timeout` per transaction).
 
 **Note: the script uses `psql`'s interactive `\password` meta-command five times** (once for each user). It must be run **interactively** — it will prompt for each password as it runs and cannot be piped or run via CI:
 

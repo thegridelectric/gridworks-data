@@ -28,6 +28,11 @@ GRANT CONNECT ON DATABASE tsdb TO gw_analyst;
 ALTER ROLE gw_analyst SET statement_timeout = '2min';
 \password gw_analyst
 
+CREATE USER gw_sysmon;
+GRANT CONNECT ON DATABASE tsdb TO gw_sysmon;
+ALTER ROLE gw_sysmon SET statement_timeout = '10s';
+\password gw_sysmon
+
 -- Statement timeouts: a runaway query kills itself, not the journal.
 ALTER ROLE gw_visualizer    SET statement_timeout = '10s';
 ALTER ROLE gw_journalkeeper SET statement_timeout = '10s';
