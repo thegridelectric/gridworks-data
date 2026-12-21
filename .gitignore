@@ -88,3 +88,7 @@ cython_debug/
 
 # Ruff stuff:
 .ruff_cache/
+
+# Local script data
+/scripts/data/
+/scripts/results/
